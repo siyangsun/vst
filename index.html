@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>siyang's plugins</title>
 <meta name="description" content="Free audio plugins for macOS: Black Moon Lilith, yclip and Pepperoni.">
+<meta property="og:title" content="siyang's plugins">
+<meta property="og:description" content="Free audio plugins for macOS: Black Moon Lilith, yclip and Pepperoni.">
+<meta property="og:image" content="https://siyangsun.github.io/vst/screenshots/black-moon-lilith.png">
+<meta property="og:url" content="https://siyangsun.github.io/vst/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.png">
 <style>
-h1, h2 { color: #fff; font-weight: normal; }
+h1, h2, h2 a { color: #fff; font-weight: normal; }
+h2 a { text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @font-face { font-family: "Cutive Mono"; src: url(assets/fonts/CutiveMono-latin.woff2) format("woff2"); font-display: swap; }
 body { font-family: "Cutive Mono", SimSun, NSimSun, "Courier New", monospace; font-size: 1.1em; margin: 0; }
 #bg { position: fixed; top: -10vh; left: 0; right: 0; height: 120vh; z-index: -1; background: url(assets/panther.png) 0 0 / 100% 100%; transform-origin: 0 0; }
@@ -37,6 +44,11 @@ figure img { display: block; width: 100%; border: 1px solid #fff6; }
 .blurb::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080; }
 .blurb .blurb-bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #c0c0c0; mix-blend-mode: multiply; }
 .blurb p { position: relative; margin: 0; padding: .75em 1em; color: #fff; font-size: clamp(.8em, 2.4vw, 1em); }
+details { color: #fff; margin: .4em 0; }
+summary { cursor: pointer; }
+details p { margin: .4em 0 0; max-width: 40rem; }
+.foot { display: flex; justify-content: flex-start; gap: 1em; margin: 1em 0; color: #fff; }
+.foot > div a { margin-right: 1em; }
 @media (prefers-reduced-motion: reduce) {
   .band { transition: none; }
 }
@@ -84,6 +96,7 @@ const plugins = [
 ];
 
 const esc = s => Object.assign(document.createElement("i"), { textContent: s }).innerHTML;
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const rand = str => ([...str].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0) / 2 ** 32;
 const center = name => 5 + rand(name) ** 2 * 55 | 0;
 const section = (name, html) => {
@@ -96,14 +109,23 @@ const section = (name, html) => {
   </div>`;
 };
 document.getElementById("plugins").innerHTML = section("plugins", "<h1>full plugin list</h1>") + plugins.map(p => section(p.name, `
-  <h2>${esc(p.name)}</h2>
+  <h2 id="${slug(p.name)}"><a href="#${slug(p.name)}">${esc(p.name)}</a></h2>
   <div class="row">
   ${p.image ? `<figure><img src="${esc(p.image)}" alt="${esc(p.name)} plugin interface"></figure>` : ""}
   <div class="side">
   ${p.blurb ? `<div class="blurb"><div class="blurb-bg"></div><p>${esc(p.blurb)}</p></div>` : ""}
   <p class="dl">${p.image || p.blurb ? `Download .zip for ${Object.entries(p.downloads).map(([l, u]) => `<a href="${esc(u)}">${esc(l)}</a>`).join(", ").replace(/, ([^,]*)$/, " or $1")}<br>(contains VST3 and CLAP)` : "coming soon"}</p>
   </div>
-  </div>`)).join("");
+  </div>`)).join("") + section("faq", `
+  <h2>faq</h2>
+  <details>
+  <summary>macOS install help</summary>
+  <p>Unzip, then copy the .vst3 file to ~/Library/Audio/Plug-Ins/VST3 and the .clap file to ~/Library/Audio/Plug-Ins/CLAP.</p>
+  <p>If macOS says it can't verify the plugin, open System Settings, then Privacy and Security, and press Open Anyway. Or run xattr -dr com.apple.quarantine on the plugin file in Terminal.</p>
+  </details>`) + section("home", `
+  <div class="foot">
+  <div><a href="https://soundcloud.com/imsiyang">soundcloud</a> <a href="https://siyangsun.github.io/">homepage</a></div>
+  </div>`);
 const nodes = [];
 for (const w = document.createTreeWalker(document.getElementById("plugins"), NodeFilter.SHOW_TEXT); w.nextNode();) nodes.push(w.currentNode);
 nodes.forEach(n => {
@@ -113,6 +135,7 @@ nodes.forEach(n => {
   });
   n.replaceWith(f);
 });
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 const PULL = 0.15;
 const bg = document.getElementById("bg");
 const warp = () => bg.style.transform = `matrix3d(1,0,0,0, 0,${1 / (1 + PULL)},0,${-PULL / ((1 + PULL) * bg.offsetHeight)}, 0,0,1,0, 0,0,0,1)`;
