@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plugins</title>
+<title>siyang's plugins</title>
+<meta name="description" content="Free audio plugins for macOS: Black Moon Lilith, yclip and Pepperoni.">
 <link rel="icon" href="assets/favicon.png">
 <style>
 h1, h2 { color: #fff; font-weight: normal; }
@@ -36,6 +37,9 @@ figure img { display: block; width: 100%; border: 1px solid #fff6; }
 .blurb::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080; }
 .blurb .blurb-bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #c0c0c0; mix-blend-mode: multiply; }
 .blurb p { position: relative; margin: 0; padding: .75em 1em; color: #fff; font-size: clamp(.8em, 2.4vw, 1em); }
+@media (prefers-reduced-motion: reduce) {
+  .band { transition: none; }
+}
 @media (max-width: 40rem) {
   .row { flex-wrap: wrap; }
   .row > * { flex: 1 1 100%; max-width: none; }
@@ -94,7 +98,7 @@ const section = (name, html) => {
 document.getElementById("plugins").innerHTML = section("plugins", "<h1>full plugin list</h1>") + plugins.map(p => section(p.name, `
   <h2>${esc(p.name)}</h2>
   <div class="row">
-  ${p.image ? `<figure><img src="${esc(p.image)}" alt="${esc(p.name)}"></figure>` : ""}
+  ${p.image ? `<figure><img src="${esc(p.image)}" alt="${esc(p.name)} plugin interface"></figure>` : ""}
   <div class="side">
   ${p.blurb ? `<div class="blurb"><div class="blurb-bg"></div><p>${esc(p.blurb)}</p></div>` : ""}
   <p class="dl">${p.image || p.blurb ? `Download .zip for ${Object.entries(p.downloads).map(([l, u]) => `<a href="${esc(u)}">${esc(l)}</a>`).join(", ").replace(/, ([^,]*)$/, " or $1")}<br>(contains VST3 and CLAP)` : "coming soon"}</p>
