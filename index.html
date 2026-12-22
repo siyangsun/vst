@@ -16,7 +16,7 @@ h1, h2, h2 a { color: #fff; font-weight: normal; }
 h2 a { text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @font-face { font-family: "Cutive Mono"; src: url(assets/fonts/CutiveMono-latin.woff2) format("woff2"); font-display: swap; }
-body { background: #c0c0c0; font-family: "Cutive Mono", SimSun, NSimSun, "Courier New", monospace; font-size: 1.1em; margin: 0; }
+body { font-family: "Cutive Mono", SimSun, NSimSun, "Courier New", monospace; font-size: 1.1em; margin: 0; }
 #bg { position: fixed; top: -10vh; left: 0; right: 0; height: 120vh; z-index: -1; background: url(assets/panther.png) 0 0 / 100% 100%; transform-origin: 0 0; }
 a { color: lightblue; }
 a:hover { background: hsl(90 46% 63%); color: #000; }
@@ -58,85 +58,74 @@ details p { margin: .4em 0 0; max-width: 40rem; }
 }
 </style>
 </head>
-<body>
+<body bgcolor="#c0c0c0">
 <div id="bg"></div>
-<div id="plugins">
-  <div class="sec" style="--c0: 34%; --c1: 66%">
+<div id="plugins"></div>
+<script>
+const plugins = [
+  {
+    name: "Black Moon Lilith",
+    blurb: "Black Moon Lilith is a reverb built in Rust's nice-plug format with a 16-line feedback delay network, split into four groups of four lines. Each group has its own processing, and the groups bleed into each other at an adjustable rate.",
+    image: "screenshots/black-moon-lilith.png",
+    downloads: {
+      "macOS": "downloads/BlackMoonLilith-macos.zip",
+    },
+  },
+  {
+    name: "yclip",
+    blurb: "yclip is a lightweight, low-latency clipper. It uses a quintic soft knee with ADAA, optional 2x oversampling, and a few extra controls for color. It is built in Rust with nice-plug and egui.",
+    image: "screenshots/yclip.png",
+    downloads: {
+      "macOS": "downloads/yclip-macos.zip",
+    },
+  },
+  {
+    name: "Pepperoni",
+    blurb: "Pepperoni is a physical modeling based snare drum synthesizer built in JUCE. It uses modal synthesis layered with envelope shaped noise to simulate drum hits, with options for creative use of faulty equipment.",
+    image: "screenshots/pepperoni.png",
+    downloads: {
+      "macOS": "downloads/Pepperoni-macos.zip",
+    },
+  },
+  {
+    name: "misery",
+    blurb: "",
+    image: "",
+    downloads: {},
+  },
+];
+
+const esc = s => Object.assign(document.createElement("i"), { textContent: s }).innerHTML;
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const rand = str => ([...str].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0) / 2 ** 32;
+const center = name => 5 + rand(name) ** 2 * 55 | 0;
+const section = (name, html) => {
+  const c = center(name);
+  return `
+  <div class="sec" style="--c0: ${c}%; --c1: ${100 - c}%">
   <div class="band top"></div>
   <div class="band bot"></div>
-  <div class="inner" style="padding: 0 2.2em 8px"><h1>full plugin list</h1></div>
-  </div>
-  <div class="sec" style="--c0: 6%; --c1: 94%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 2.3em 9px">
-  <h2 id="black-moon-lilith"><a href="#black-moon-lilith">Black Moon Lilith</a></h2>
+  <div class="inner" style="padding: 0 ${1.5 + rand(name + "x") * 1.2}em ${rand(name + "y") * 14 | 0}px">${html}</div>
+  </div>`;
+};
+document.getElementById("plugins").innerHTML = section("plugins", "<h1>full plugin list</h1>") + plugins.map(p => section(p.name, `
+  <h2 id="${slug(p.name)}"><a href="#${slug(p.name)}">${esc(p.name)}</a></h2>
   <div class="row">
-  <figure><img src="screenshots/black-moon-lilith.png" alt="Black Moon Lilith plugin interface"></figure>
+  ${p.image ? `<figure><img src="${esc(p.image)}" alt="${esc(p.name)} plugin interface"></figure>` : ""}
   <div class="side">
-  <div class="blurb"><div class="blurb-bg"></div><p>Black Moon Lilith is a reverb built in Rust's nice-plug format with a 16-line feedback delay network, split into four groups of four lines. Each group has its own processing, and the groups bleed into each other at an adjustable rate.</p></div>
-  <p class="dl">Download .zip for <a href="downloads/BlackMoonLilith-macos.zip">macOS</a><br>(contains VST3 and CLAP)</p>
+  ${p.blurb ? `<div class="blurb"><div class="blurb-bg"></div><p>${esc(p.blurb)}</p></div>` : ""}
+  <p class="dl">${p.image || p.blurb ? `Download .zip for ${Object.entries(p.downloads).map(([l, u]) => `<a href="${esc(u)}">${esc(l)}</a>`).join(", ").replace(/, ([^,]*)$/, " or $1")}<br>(contains VST3 and CLAP)` : "coming soon"}</p>
   </div>
-  </div></div>
-  </div>
-  <div class="sec" style="--c0: 5%; --c1: 95%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 1.8em 3px">
-  <h2 id="yclip"><a href="#yclip">yclip</a></h2>
-  <div class="row">
-  <figure><img src="screenshots/yclip.png" alt="yclip plugin interface"></figure>
-  <div class="side">
-  <div class="blurb"><div class="blurb-bg"></div><p>yclip is a lightweight, low-latency clipper. It uses a quintic soft knee with ADAA, optional 2x oversampling, and a few extra controls for color. It is built in Rust with nice-plug and egui.</p></div>
-  <p class="dl">Download .zip for <a href="downloads/yclip-macos.zip">macOS</a><br>(contains VST3 and CLAP)</p>
-  </div>
-  </div></div>
-  </div>
-  <div class="sec" style="--c0: 50%; --c1: 50%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 1.7em 2px">
-  <h2 id="pepperoni"><a href="#pepperoni">Pepperoni</a></h2>
-  <div class="row">
-  <figure><img src="screenshots/pepperoni.png" alt="Pepperoni plugin interface"></figure>
-  <div class="side">
-  <div class="blurb"><div class="blurb-bg"></div><p>Pepperoni is a physical modeling based snare drum synthesizer built in JUCE. It uses modal synthesis layered with envelope shaped noise to simulate drum hits, with options for creative use of faulty equipment.</p></div>
-  <p class="dl">Download .zip for <a href="downloads/Pepperoni-macos.zip">macOS</a><br>(contains VST3 and CLAP)</p>
-  </div>
-  </div></div>
-  </div>
-  <div class="sec" style="--c0: 7%; --c1: 93%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 1.6em 1px">
-  <h2 id="misery"><a href="#misery">misery</a></h2>
-  <div class="row">
-  <div class="side">
-  <p class="dl">coming soon</p>
-  </div>
-  </div></div>
-  </div>
-  <div class="sec" style="--c0: 5%; --c1: 95%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 1.5em 0px">
+  </div>`)).join("") + section("faq", `
   <h2>faq</h2>
   <details>
   <summary>macOS install help</summary>
   <p>Unzip, then copy the .vst3 file to ~/Library/Audio/Plug-Ins/VST3 and the .clap file to ~/Library/Audio/Plug-Ins/CLAP.</p>
   <p>If macOS says it can't verify the plugin, open System Settings, then Privacy and Security, and press Open Anyway. Or run xattr -dr com.apple.quarantine on the plugin file in Terminal.</p>
-  </details></div>
-  </div>
-  <div class="sec" style="--c0: 5%; --c1: 95%">
-  <div class="band top"></div>
-  <div class="band bot"></div>
-  <div class="inner" style="padding: 0 1.5em 0px">
+  </details>`) + section("home", `
   <div class="foot">
   <div><a href="https://soundcloud.com/imsiyang">soundcloud</a> <a href="https://siyangsun.github.io/">homepage</a></div>
-  </div></div>
-  </div>
-</div>
-<script>
+  </div>`);
 const nodes = [];
 for (const w = document.createTreeWalker(document.getElementById("plugins"), NodeFilter.SHOW_TEXT); w.nextNode();) nodes.push(w.currentNode);
 nodes.forEach(n => {
@@ -146,6 +135,7 @@ nodes.forEach(n => {
   });
   n.replaceWith(f);
 });
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 const PULL = 0.15;
 const bg = document.getElementById("bg");
 const warp = () => bg.style.transform = `matrix3d(1,0,0,0, 0,${1 / (1 + PULL)},0,${-PULL / ((1 + PULL) * bg.offsetHeight)}, 0,0,1,0, 0,0,0,1)`;
